@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="description" content="ভোটার তালিকা - পুরুষ, বেলগাছা, ইসলামপুর, জামালপুর | বাংলাদেশ নির্বাচন কমিশন">
+<meta name="theme-color" content="#0b5c3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ভোটার তালিকা">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ভোটার তালিকা - পুরুষ | বাংলাদেশ নির্বাচন কমিশন</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+:root{
+  --primary:#0b5c3e;--primary-light:#12875c;--primary-dark:#073d29;--primary-soft:#e8f5ee;
+  --accent:#c9a227;--accent-light:#e8c84a;--accent-soft:#fdf6dd;
+  --bg:#eef2f6;--card:#fff;--text:#0f1a24;--muted:#5b6b7c;--border:#dbe3ec;
+  --danger:#c0392b;--danger-soft:#fdecea;--success:#15803d;--success-soft:#dcfce7;
+  --info:#1d4ed8;--info-soft:#e0e9ff;--warning:#b45309;--warning-soft:#fef3c7;
+  --radius:14px;--radius-sm:10px;--radius-xs:7px;
+  --shadow-sm:0 1px 3px rgba(15,26,36,.06);--shadow:0 4px 16px rgba(11,92,62,.08);
+  --shadow-lg:0 12px 40px rgba(11,92,62,.14);--shadow-xl:0 24px 60px rgba(11,92,62,.2);
+  --font:'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif;
+  --mono:'SF Mono','Cascadia Code',monospace;
+  --ease:cubic-bezier(.4,0,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.65;font-size:15px;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.modal-open{overflow:hidden}
+::selection{background:var(--primary-light);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#b8c4d0;border-radius:10px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:var(--primary-light)}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit}
+img{max-width:100%;display:block}
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.icon{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:inline-block;vertical-align:middle}
+.icon-sm{width:14px;height:14px}.icon-lg{width:22px;height:22px}.icon-xl{width:28px;height:28px}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeInScale{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes shimmer{0%{background-position:-500px 0}100%{background-position:500px 0}}
+@keyframes toastIn{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(20px) scale(.95)}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes progress{from{width:0}to{width:100%}}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes checkPop{0%{transform:scale(0)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+
+/* ============ OFFLINE BANNER ============ */
+.offline-banner{
+  position:fixed;top:0;left:0;right:0;z-index:3000;background:var(--warning);color:#fff;
+  padding:8px 16px;text-align:center;font-size:.8rem;font-weight:600;display:none;
+  align-items:center;justify-content:center;gap:8px;padding-top:calc(8px + var(--safe-top));
+  animation:toastIn .3s var(--spring);box-shadow:var(--shadow);
+}
+.offline-banner.show{display:flex}
+.offline-banner .icon{width:16px;height:16px}
+
+/* ============ HEADER ============ */
+.app-header{
+  background:linear-gradient(135deg,var(--primary-dark) 0%,var(--primary) 50%,#0e6e4b 100%);
+  color:#fff;box-shadow:var(--shadow-lg);position:sticky;top:0;z-index:200;
+  border-bottom:3px solid var(--accent);padding-top:var(--safe-top);
+}
+.app-header::after{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,.05)'/%3E%3C/svg%3E");pointer-events:none;opacity:.6}
+.header-inner{max-width:1320px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;position:relative;z-index:1}
+.header-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.emblem{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;flex-shrink:0;border:2.5px solid var(--accent);box-shadow:0 2px 12px rgba(0,0,0,.25);transition:transform .4s var(--spring)}
+.emblem:hover{transform:scale(1.08) rotate(-3deg)}
+.brand-text{min-width:0}
+.brand-text h1{font-size:1.18rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subtitle{font-size:.76rem;opacity:.88;margin-top:3px;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.subtitle .dot{width:4px;height:4px;border-radius:50%;background:var(--accent-light);display:inline-block}
+.header-actions{display:flex;align-items:center;gap:8px}
+.header-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);font-size:.74rem;font-weight:600;border:1px solid rgba(255,255,255,.22);transition:.25s var(--ease);white-space:nowrap}
+.header-badge:hover{background:rgba(255,255,255,.24)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 2s infinite}
+.menu-toggle{display:none;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;flex-direction:column;gap:4px;transition:.25s}
+.menu-toggle:hover{background:rgba(255,255,255,.25)}
+.menu-toggle span{display:block;width:22px;height:2.5px;background:#fff;border-radius:2px;transition:.35s var(--spring)}
+.menu-toggle.active span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.menu-toggle.active span:nth-child(2){opacity:0;transform:scaleX(0)}
+.menu-toggle.active span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+.header-meta{max-width:1320px;margin:0 auto;padding:0 20px 14px;position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:7px 20px;font-size:.78rem;max-height:200px;overflow:hidden;transition:max-height .4s var(--ease),padding .4s,opacity .3s}
+.meta-item{display:flex;gap:5px;align-items:baseline;transition:.2s}
+.meta-item:hover{transform:translateY(-1px)}
+.meta-label{opacity:.68;font-weight:500}
+.meta-value{font-weight:700;color:var(--accent-light)}
+
+/* ============ STATS ============ */
+.stats-strip{background:var(--card);border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm);position:relative;z-index:100}
+.stats-inner{max-width:1320px;margin:0 auto;padding:14px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat-card{background:linear-gradient(135deg,#fff,var(--primary-soft));border-radius:var(--radius-sm);padding:12px 14px;text-align:center;border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .3s var(--spring),box-shadow .3s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.stat-card.danger::before{background:linear-gradient(90deg,var(--danger),#e74c3c)}
+.stat-card.accent::before{background:linear-gradient(90deg,var(--accent),var(--accent-light))}
+.stat-value{display:block;font-size:1.5rem;font-weight:800;color:var(--primary);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat-card.danger .stat-value{color:var(--danger)}
+.stat-card.accent .stat-value{color:#946b00}
+.stat-label{font-size:.7rem;color:var(--muted);font-weight:600;margin-top:2px;display:block}
+
+/* ============ MAIN ============ */
+.app-main{max-width:1320px;margin:0 auto;padding:18px 20px 40px}
+
+/* Search */
+.search-panel{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:14px;border:1px solid var(--border)}
+.search-row{display:flex;gap:10px;align-items:stretch}
+.search-box{flex:1;position:relative;display:flex;align-items:center;min-width:0}
+.search-box .search-icon{position:absolute;left:14px;color:var(--muted);pointer-events:none;transition:.2s}
+.search-box:focus-within .search-icon{color:var(--primary-light)}
+#searchInput{width:100%;padding:13px 44px;font-size:.95rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:#f8fafc;transition:.25s var(--ease);color:var(--text);font-weight:500}
+#searchInput:focus{outline:none;border-color:var(--primary-light);background:#fff;box-shadow:0 0 0 4px rgba(18,135,92,.12)}
+#searchInput::placeholder{color:#9aabb9;font-weight:400}
+.clear-btn{position:absolute;right:12px;width:26px;height:26px;border-radius:50%;background:var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.2s}
+.clear-btn:hover{background:var(--danger);color:#fff;transform:rotate(90deg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 18px;border-radius:var(--radius-sm);font-weight:600;font-size:.86rem;transition:.22s var(--ease);white-space:nowrap;position:relative;overflow:hidden;border:2px solid transparent}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(11,92,62,.25)}
+.btn-primary:hover{background:var(--primary-dark);box-shadow:0 4px 16px rgba(11,92,62,.35);transform:translateY(-1px)}
+.btn-outline{background:var(--card);color:var(--primary);border-color:var(--border)}
+.btn-outline:hover{border-color:var(--primary-light);background:var(--primary-soft);transform:translateY(-1px)}
+.btn-sm{padding:8px 12px;font-size:.78rem;border-radius:var(--radius-xs)}
+.btn-danger{background:var(--danger-soft);color:var(--danger);border-color:#f5c6c0}
+.btn-danger:hover{background:var(--danger);color:#fff}
+
+/* Filter chips */
+.filter-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;background:#f1f5f9;color:var(--muted);font-size:.8rem;font-weight:600;border:1.5px solid transparent;transition:.2s var(--ease);cursor:pointer}
+.chip:hover{background:var(--primary-soft);color:var(--primary)}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 2px 8px rgba(11,92,62,.25)}
+.chip .count{background:rgba(255,255,255,.25);padding:1px 7px;border-radius:10px;font-size:.72rem}
+.chip:not(.active) .count{background:#e2e8f0;color:var(--muted)}
+
+/* Advanced panel */
+.advanced-panel{margin-top:12px;padding:14px;background:#f8fafc;border-radius:var(--radius-sm);border:1px solid var(--border);display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;animation:fadeIn .3s}
+.filter-field{display:flex;flex-direction:column;gap:5px}
+.filter-field label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.filter-field select{padding:9px 12px;border:2px solid var(--border);border-radius:var(--radius-xs);font-size:.84rem;background:#fff;cursor:pointer;transition:.2s;font-weight:500;color:var(--text)}
+.filter-field select:focus{outline:none;border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(18,135,92,.12)}
+.filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;padding-top:4px}
+
+/* Toolbar */
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar-info{font-size:.85rem;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.toolbar-info strong{color:var(--primary);font-weight:700}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ============ VOTER CARDS ============ */
+.voter-list{display:flex;flex-direction:column;gap:12px}
+.voter-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;border:1px solid var(--border);position:relative;transition:box-shadow .3s var(--ease),transform .3s var(--ease),border-color .3s;animation:fadeInUp .4s var(--ease) both}
+.voter-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--primary-light),var(--primary));transition:width .3s var(--ease)}
+.voter-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color:var(--primary-light)}
+.voter-card:hover::before{width:6px}
+.voter-card.migrated{border-color:#f5c6c0}
+.voter-card.migrated::before{background:linear-gradient(180deg,#e74c3c,var(--danger))}
+.voter-card.migrated .card-body{opacity:.85}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px 12px 20px;background:linear-gradient(90deg,var(--primary-soft),#fff 70%);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.voter-card.migrated .card-head{background:linear-gradient(90deg,var(--danger-soft),#fff 70%)}
+.head-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.serial-badge{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:4px 12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:20px;font-size:.8rem;font-weight:800;box-shadow:0 2px 6px rgba(11,92,62,.3);font-variant-numeric:tabular-nums}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700}
+.status-badge .dot{width:7px;height:7px;border-radius:50%}
+.status-active{background:var(--success-soft);color:var(--success)}
+.status-active .dot{background:var(--success);box-shadow:0 0 0 0 rgba(21,128,61,.5);animation:pulse 2s infinite}
+.status-migrated{background:var(--danger-soft);color:var(--danger)}
+.status-migrated .dot{background:var(--danger)}
+.head-right{display:flex;gap:6px;align-items:center;margin-left:auto}
+.icon-btn{width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);background:#f1f5f9;transition:.22s var(--ease);position:relative}
+.icon-btn:hover{background:var(--primary);color:#fff;transform:translateY(-2px);box-shadow:0 4px 12px rgba(11,92,62,.25)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.copied{background:var(--success)!important;color:#fff!important}
+.card-body{padding:14px 18px 14px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;transition:opacity .3s}
+.field{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative}
+.field-label{font-size:.68rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:4px}
+.field-label .icon{opacity:.5;width:12px;height:12px}
+.field-value{font-size:.92rem;font-weight:600;word-break:break-word;line-height:1.45;color:var(--text)}
+.field.full{grid-column:1/-1}
+.field-value.name-value{font-size:1.05rem;font-weight:700;color:var(--primary-dark)}
+.field-value.voter-no{font-family:var(--mono);font-size:.86rem;color:var(--primary);letter-spacing:.5px;background:var(--primary-soft);padding:3px 10px;border-radius:6px;display:inline-block;width:fit-content;cursor:pointer;transition:.2s}
+.field-value.voter-no:hover{background:var(--primary);color:#fff}
+.field-copy{position:absolute;right:0;top:0;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:0;background:#f1f5f9;transition:.2s}
+.field:hover .field-copy{opacity:1}
+.field-copy:hover{background:var(--primary);color:#fff}
+.field-copy.copied{background:var(--success);color:#fff;opacity:1}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 9px 22px;background:#f8fafc;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted);flex-wrap:wrap}
+.foot-meta{display:flex;gap:16px;flex-wrap:wrap}
+.foot-meta span{display:inline-flex;align-items:center;gap:4px}
+.foot-meta .icon{width:12px;height:12px;opacity:.6}
+
+/* Skeleton */
+.skeleton-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.skeleton-line{height:14px;border-radius:6px;background:linear-gradient(90deg,#eef2f6 25%,#e2e8f0 50%,#eef2f6 75%);background-size:500px 100%;animation:shimmer 1.4s infinite linear}
+.skeleton-line.w40{width:40%}.skeleton-line.w60{width:60%}.skeleton-line.w80{width:80%}.skeleton-line.w100{width:100%}
+
+/* Empty */
+.empty-state{text-align:center;padding:70px 20px;color:var(--muted);animation:fadeIn .4s}
+.empty-icon{width:80px;height:80px;border-radius:50%;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:var(--primary-light);animation:float 3s ease-in-out infinite}
+.empty-state h3{font-size:1.15rem;color:var(--text);margin-bottom:8px;font-weight:700}
+.empty-state p{font-size:.88rem;max-width:400px;margin:0 auto}
+
+/* Pagination */
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;padding:24px 0 8px;flex-wrap:wrap}
+.page-btn{min-width:40px;height:40px;padding:0 12px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);color:var(--text);font-weight:600;font-size:.86rem;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.2s var(--ease)}
+.page-btn:hover:not(:disabled):not(.active){border-color:var(--primary-light);color:var(--primary);background:var(--primary-soft);transform:translateY(-1px)}
+.page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 3px 10px rgba(11,92,62,.3)}
+.page-btn:disabled{opacity:.4;cursor:not-allowed}
+.page-ellipsis{color:var(--muted);padding:0 4px}
+.page-jump{display:flex;align-items:center;gap:6px;margin-left:8px;font-size:.82rem;color:var(--muted)}
+.page-jump input{width:56px;height:36px;text-align:center;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-weight:600}
+.page-jump input:focus{outline:none;border-color:var(--primary-light)}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(7,40,28,.55);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .25s;overflow-y:auto}
+.modal{background:var(--card);border-radius:18px;box-shadow:var(--shadow-xl);width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;animation:fadeInScale .35s var(--spring);position:relative}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;position:sticky;top:0;z-index:2;border-radius:18px 18px 0 0}
+.modal-header h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.modal-close{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;transition:.2s}
+.modal-close:hover{background:rgba(255,255,255,.32);transform:rotate(90deg)}
+.modal-body{padding:20px 22px}
+.detail-grid{display:grid;gap:10px}
+.detail-row{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px dashed var(--border);position:relative}
+.detail-row:last-child{border-bottom:none}
+.detail-row .k{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:5px}
+.detail-row .v{font-size:.95rem;font-weight:600;color:var(--text);word-break:break-word;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.detail-row .v .text{flex:1;min-width:0}
+.detail-copy{width:30px;height:30px;border-radius:7px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;transition:.2s;flex-shrink:0}
+.detail-copy:hover{background:var(--primary);color:#fff}
+.detail-copy.copied{background:var(--success);color:#fff}
+.modal-actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.modal-actions .btn{flex:1;min-width:120px;justify-content:center}
+
+/* Toast */
+.toast-container{position:fixed;bottom:calc(20px + var(--safe-bottom));right:20px;z-index:2000;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 40px);pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;background:#fff;color:var(--text);box-shadow:var(--shadow-xl);font-size:.86rem;font-weight:600;border-left:4px solid var(--primary);min-width:260px;max-width:380px;animation:toastIn .4s var(--spring);pointer-events:auto;position:relative;overflow:hidden}
+.toast.removing{animation:toastOut .3s var(--ease) forwards}
+.toast-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.toast.success{border-left-color:var(--success)}.toast.success .toast-icon{background:var(--success)}
+.toast.error{border-left-color:var(--danger)}.toast.error .toast-icon{background:var(--danger)}
+.toast.info{border-left-color:var(--info)}.toast.info .toast-icon{background:var(--info)}
+.toast.warning{border-left-color:var(--warning)}.toast.warning .toast-icon{background:var(--warning)}
+.toast-msg{flex:1;line-height:1.4}
+.toast-close{color:var(--muted);padding:4px;border-radius:6px;transition:.2s}
+.toast-close:hover{background:var(--bg);color:var(--text)}
+.toast::after{content:'';position:absolute;bottom:0;left:0;height:3px;background:currentColor;opacity:.3;animation:progress 3s linear forwards}
+.toast.success::after{color:var(--success)}.toast.error::after{color:var(--danger)}
+.toast.info::after{color:var(--info)}.toast.warning::after{color:var(--warning)}
+
+/* Back to top */
+.back-to-top{position:fixed;bottom:calc(20px + var(--safe-bottom));left:20px;width:46px;height:46px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-lg);z-index:150;transition:.3s var(--spring);opacity:0;visibility:hidden;transform:translateY(20px)}
+.back-to-top.show{opacity:1;visibility:visible;transform:none}
+.back-to-top:hover{background:var(--primary-dark);transform:translateY(-4px) scale(1.05)}
+
+/* Install button */
+.install-btn{position:fixed;bottom:calc(20px + var(--safe-bottom));right:20px;padding:12px 20px;border-radius:30px;background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#3d2f00;font-weight:800;font-size:.85rem;display:none;align-items:center;gap:8px;box-shadow:var(--shadow-xl);z-index:160;transition:.3s var(--spring);border:2px solid #fff}
+.install-btn.show{display:inline-flex;animation:bounce 2s infinite}
+.install-btn:hover{transform:translateY(-3px) scale(1.03)}
+
+/* Footer */
+.app-footer{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:28px 20px calc(28px + var(--safe-bottom));margin-top:20px;text-align:center;position:relative;overflow:hidden}
+.app-footer::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-light),var(--accent))}
+.footer-inner{max-width:1320px;margin:0 auto;position:relative;z-index:1}
+.footer-title{font-size:.95rem;font-weight:700;margin-bottom:6px}
+.footer-sub{font-size:.78rem;opacity:.8;margin-bottom:4px}
+.footer-note{font-size:.72rem;opacity:.65;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:960px){.stats-inner{grid-template-columns:repeat(3,1fr)}.card-body{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){
+  .menu-toggle{display:flex}
+  .header-meta{max-height:0;padding-bottom:0;opacity:0}
+  .header-meta.open{max-height:300px;padding-bottom:14px;opacity:1}
+  .header-badge{display:none}
+  .brand-text h1{font-size:1rem}
+  .subtitle{font-size:.68rem}
+  .emblem{width:44px;height:44px}
+  .header-inner{padding:12px 14px}
+  .stats-inner{grid-template-columns:repeat(2,1fr);padding:12px 14px}
+  .stat-value{font-size:1.25rem}
+  .app-main{padding:14px}
+  .search-row{flex-wrap:wrap}
+  .search-row .btn{flex:1}
+  .card-body{grid-template-columns:1fr;gap:10px}
+  .toolbar-actions{width:100%}
+  .toolbar-actions .btn{flex:1;justify-content:center}
+  .toast-container{left:14px;right:14px;bottom:calc(14px + var(--safe-bottom))}
+  .toast{max-width:100%;min-width:0}
+  .back-to-top{left:14px;bottom:calc(14px + var(--safe-bottom))}
+  .install-btn{right:14px;bottom:calc(14px + var(--safe-bottom));font-size:.78rem;padding:10px 16px}
+  .modal-actions .btn{min-width:100%}
+}
+@media(max-width:420px){
+  .brand-text h1{font-size:.92rem}
+  .subtitle{display:none}
+  .stats-inner{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-card{padding:10px 8px}
+  .stat-value{font-size:1.1rem}
+  .stat-label{font-size:.64rem}
+}
+
+/* ============ PRINT ============ */
+@media print{
+  @page{margin:12mm}
+  body{background:#fff;font-size:11px}
+  .app-header{position:static;box-shadow:none;border-bottom:2px solid #000;background:#fff!important;color:#000!important}
+  .app-header::after{display:none}
+  .emblem{border-color:#000}
+  .header-meta{max-height:none!important;opacity:1!important;padding-bottom:10px!important;color:#000}
+  .meta-value{color:#000!important}
+  .menu-toggle,.header-badge,.search-panel,.toolbar,.pagination,.app-footer,.toast-container,.back-to-top,.icon-btn,.head-right,.card-foot,.modal-overlay,.stats-strip,.install-btn,.offline-banner{display:none!important}
+  .voter-list{gap:6px;display:block}
+  .voter-card{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #999;margin-bottom:6px;animation:none}
+  .voter-card::before{display:none}
+  .card-head{background:#f0f0f0!important;border-bottom:1px solid #999;padding:6px 10px}
+  .serial-badge{background:#000!important;box-shadow:none}
+  .status-badge{border:1px solid #999}
+  .card-body{grid-template-columns:repeat(3,1fr);padding:8px 12px;gap:4px 12px}
+  .field-label{color:#555!important}
+  .field-value{color:#000!important;font-size:10.5px}
+  .field-value.voter-no{background:none!important;padding:0!important;color:#000!important}
+  .app-main{max-width:100%;padding:0}
+  .header-inner{padding:6px 0}
+  .brand-text h1{font-size:13px;color:#000}
+  .subtitle{font-size:9px;color:#333}
+}
+</style>
+</head>
+<body>
+
+<!-- Offline banner -->
+<div class="offline-banner" id="offlineBanner">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+  আপনি অফলাইনে আছেন — ক্যাশ করা ডেটা দেখানো হচ্ছে
+</div>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <img src="icon-192.png" alt="নির্বাচন কমিশন" class="emblem" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <h1>বাংলাদেশ নির্বাচন কমিশন</h1>
+        <p class="subtitle"><span>ভোটার তালিকা - পুরুষ</span><span class="dot"></span><span>চূড়ান্ত ভোটার তালিকা</span></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="header-badge" id="statusBadge"><span class="live-dot"></span> <span id="statusText">লাইভ</span></span>
+      <button class="menu-toggle" id="menuToggle" aria-label="মেনু" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="header-meta" id="headerMeta">
+    <div class="meta-item"><span class="meta-label">অঞ্চল:</span><span class="meta-value" id="mRegion">—</span></div>
+    <div class="meta-item"><span class="meta-label">জেলা:</span><span class="meta-value" id="mDistrict">—</span></div>
+    <div class="meta-item"><span class="meta-label">উপজেলা:</span><span class="meta-value" id="mUpazila">—</span></div>
+    <div class="meta-item"><span class="meta-label">ইউনিয়ন:</span><span class="meta-value" id="mUnion">—</span></div>
+    <div class="meta-item"><span class="meta-label">ওয়ার্ড:</span><span class="meta-value" id="mWard">—</span></div>
+    <div class="meta-item"><span class="meta-label">ভোটার এলাকা:</span><span class="meta-value" id="mArea">—</span></div>
+    <div class="meta-item"><span class="meta-label">কোড:</span><span class="meta-value" id="mCode">—</span></div>
+    <div class="meta-item"><span class="meta-label">প্রকাশ:</span><span class="meta-value" id="mDate">—</span></div>
+  </div>
+</header>
+
+<!-- Stats -->
+<section class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-card"><span class="stat-value" id="statTotal">—</span><span class="stat-label">মোট ভোটার</span></div>
+    <div class="stat-card accent"><span class="stat-value" id="statShown">—</span><span class="stat-label">দেখানো হচ্ছে</span></div>
+    <div class="stat-card"><span class="stat-value" id="statMale">—</span><span class="stat-label">পুরুষ</span></div>
+    <div class="stat-card"><span class="stat-value" id="statActive">—</span><span class="stat-label">সক্রিয়</span></div>
+    <div class="stat-card danger"><span class="stat-value" id="statMigrated">—</span><span class="stat-label">স্থানান্তরিত</span></div>
+  </div>
+</section>
+
+<!-- Main -->
+<main class="app-main">
+  <section class="search-panel">
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="icon search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="নাম, ভোটার নং, পিতা, মাতা, ঠিকানা, পেশা..." autocomplete="off" aria-label="সার্চ" spellcheck="false">
+        <button class="clear-btn hidden" id="clearBtn" aria-label="মুছুন">×</button>
+      </div>
+      <button class="btn btn-primary" id="filterToggle" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg> ফিল্টার
+      </button>
+    </div>
+    <div class="filter-chips" id="filterChips">
+      <button class="chip active" data-status="">সকল <span class="count" id="countAll">0</span></button>
+      <button class="chip" data-status="active">সক্রিয় <span class="count" id="countActive">0</span></button>
+      <button class="chip" data-status="migrated">স্থানান্তরিত <span class="count" id="countMigrated">0</span></button>
+    </div>
+    <div class="advanced-panel hidden" id="advancedPanel">
+      <div class="filter-field"><label for="fOccupation">পেশা</label><select id="fOccupation"><option value="">সকল</option></select></div>
+      <div class="filter-field"><label for="fPage">ফর্ম পৃষ্ঠা</label><select id="fPage"><option value="">সকল</option></select></div>
+      <div class="filter-field"><label for="fSort">ক্রম</label><select id="fSort">
+        <option value="serial-asc">সিরিয়াল ↑</option><option value="serial-desc">সিরিয়াল ↓</option>
+        <option value="name-asc">নাম (ক→হ)</option><option value="name-desc">নাম (হ→ক)</option>
+        <option value="dob-asc">জন্ম ↑</option><option value="dob-desc">জন্ম ↓</option>
+      </select></div>
+      <div class="filter-actions"><button class="btn btn-danger btn-sm" id="resetFilters">রিসেট</button></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="toolbar-info" id="toolbarInfo">লোড হচ্ছে...</div>
+    <div class="toolbar-actions">
+      <button class="btn btn-outline btn-sm" id="exportCsv">CSV</button>
+      <button class="btn btn-outline btn-sm" id="printList">প্রিন্ট</button>
+      <button class="btn btn-outline btn-sm" id="exportPdf">PDF</button>
+      <button class="btn btn-outline btn-sm" id="backupBtn">ব্যাকআপ</button>
+      <button class="btn btn-outline btn-sm" id="restoreBtn">রিস্টোর</button>
+      <input type="file" id="restoreInput" accept=".json" class="hidden">
+    </div>
+  </div>
+
+  <section class="voter-list" id="voterList" aria-live="polite"></section>
+  <nav class="pagination hidden" id="pagination" aria-label="পেজ"></nav>
+</main>
+
+<!-- Install -->
+<button class="install-btn" id="installBtn">
+  <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  অ্যাপ ইনস্টল
+</button>
+
+<!-- Back to top -->
+<button class="back-to-top" id="backToTop" aria-label="উপরে">
+  <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+
+<!-- Footer -->
+<footer class="app-footer">
+  <div class="footer-inner">
+    <p class="footer-title">বাংলাদেশ নির্বাচন কমিশন</p>
+    <p class="footer-sub" id="footerSub">ভোটার তালিকা</p>
+    <p class="footer-note">প্রকাশিত: <span id="footerDate">—</span> | রেজিস্ট্রেশন অফিসার</p>
+  </div>
+</footer>
+
+<div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ================= APP ================= */
+(function(){
+'use strict';
+const PAGE_SIZE=30;
+const BN=['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+const I={
+  copy:'<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  check:'<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  eye:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  dl:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  print:'<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  user:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  users:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  cal:'<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  bag:'<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+  pin:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  hash:'<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+  file:'<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  x:'<svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  alert:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  info:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  ok:'<svg class="icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  info2:'<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+};
+const state={meta:{},voters:[],filtered:[],page:1,pageSize:PAGE_SIZE,q:'',status:'',occupation:'',formPage:'',sort:'serial-asc',loading:true,offline:false,installPrompt:null};
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const els={
+  search:$('#searchInput'),clear:$('#clearBtn'),filterToggle:$('#filterToggle'),advanced:$('#advancedPanel'),chips:$('#filterChips'),
+  fOccupation:$('#fOccupation'),fPage:$('#fPage'),fSort:$('#fSort'),reset:$('#resetFilters'),
+  list:$('#voterList'),pagination:$('#pagination'),toolbarInfo:$('#toolbarInfo'),
+  statTotal:$('#statTotal'),statShown:$('#statShown'),statMale:$('#statMale'),statActive:$('#statActive'),statMigrated:$('#statMigrated'),
+  countAll:$('#countAll'),countActive:$('#countActive'),countMigrated:$('#countMigrated'),
+  menuToggle:$('#menuToggle'),headerMeta:$('#headerMeta'),
+  toastContainer:$('#toastContainer'),modalRoot:$('#modalRoot'),backToTop:$('#backToTop'),
+  exportCsv:$('#exportCsv'),printList:$('#printList'),exportPdf:$('#exportPdf'),
+  backupBtn:$('#backupBtn'),restoreBtn:$('#restoreBtn'),restoreInput:$('#restoreInput'),
+  installBtn:$('#installBtn'),offlineBanner:$('#offlineBanner'),statusText:$('#statusText'),
+};
+
+/* utils */
+const toBn=n=>String(n).replace(/\d/g,d=>BN[d]);
+const toEn=s=>String(s).replace(/[০-৯]/g,d=>BN.indexOf(d));
+const esc=s=>s==null?'':String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm=s=>(s||'').toString().toLowerCase().replace(/\s+/g,' ').trim();
+const debounce=(fn,ms)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};};
+
+/* toast */
+function toast(msg,type='info',dur=3000){
+  const el=document.createElement('div');
+  el.className='toast '+type;
+  const ic=type==='success'?I.ok:type==='error'?I.alert:type==='warning'?I.alert:I.info;
+  el.innerHTML=`<span class="toast-icon">${ic}</span><span class="toast-msg">${esc(msg)}</span><button class="toast-close">${I.x}</button>`;
+  els.toastContainer.appendChild(el);
+  const rm=()=>{el.classList.add('removing');setTimeout(()=>el.remove(),300);};
+  el.querySelector('.toast-close').addEventListener('click',rm);
+  const t=setTimeout(rm,dur);
+  el.addEventListener('mouseenter',()=>clearTimeout(t));
+  el.addEventListener('mouseleave',()=>setTimeout(rm,1200));
+}
+
+/* clipboard */
+async function copyText(text,label='কপি হয়েছে'){
+  const s=String(text==null?'':text);
+  if(!s){toast('কিছু নেই','warning');return false;}
+  try{
+    if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(s);
+    else{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+    toast(label,'success',2000);
+    return true;
+  }catch(e){toast('কপি ব্যর্থ','error');return false;}
+}
+
+/* ============ DATA LOADING ============ */
+async function loadData(){
+  try{
+    const [m,v]=await Promise.all([
+      fetch('documentMeta.json',{cache:'default'}).then(r=>{if(!r.ok)throw new Error('meta '+r.status);return r.json();}),
+      fetch('voters.json',{cache:'default'}).then(r=>{if(!r.ok)throw new Error('voters '+r.status);return r.json();}),
+    ]);
+    state.meta=m; state.voters=Array.isArray(v)?v.filter(Boolean):[];
+    state.loading=false;
+    try{localStorage.setItem('voters_cache',JSON.stringify(v));localStorage.setItem('meta_cache',JSON.stringify(m));}catch(e){}
+    initMeta(); initFilters(); applyFilters();
+    toast(`${toBn(state.voters.length)} জন ভোটার লোড হয়েছে`,'success');
+  }catch(err){
+    console.warn('fetch fail, trying cache',err);
+    const v=localStorage.getItem('voters_cache'), m=localStorage.getItem('meta_cache');
+    if(v&&m){
+      state.voters=JSON.parse(v); state.meta=JSON.parse(m); state.loading=false;
+      initMeta(); initFilters(); applyFilters();
+      toast('ক্যাশ ডেটা লোড হয়েছে (অফলাইন)','warning');
+    }else{
+      state.loading=false;
+      els.list.innerHTML=`<div class="empty-state"><div class="empty-icon">${I.alert}</div><h3>ডেটা লোড ব্যর্থ</h3><p>${esc(err.message)}</p><p style="margin-top:12px;font-size:.8rem">নিশ্চিত করুন ফাইল দুটি একই ফোল্ডারে আছে এবং লোকাল সার্ভার দিয়ে খুলুন।</p></div>`;
+      toast('ডেটা লোড হয়নি','error',5000);
+    }
+  }
+}
+
+/* ============ META ============ */
+function initMeta(){
+  const m=state.meta||{};const s=(id,v)=>{const el=$(id);if(el)el.textContent=v||'—';};
+  s('#mRegion',m.region);s('#mDistrict',m.district);s('#mUpazila',m.upazila);s('#mUnion',m.unionOrWardBoard);
+  s('#mWard',m.wardNumber);s('#mArea',m.voterAreaName);s('#mCode',m.voterAreaCode);s('#mDate',m.publishedDate);
+  s('#footerDate',m.publishedDate);
+  $('#footerSub').textContent=`${m.title||'ভোটার তালিকা'} | ${m.voterAreaName||''}, ${m.upazila||''}, ${m.district||''}`;
+  els.statTotal.textContent=m.totalMaleVotersBn||toBn(state.voters.length);
+  els.statMale.textContent=m.totalMaleVotersBn||toBn(state.voters.length);
+  els.statMigrated.textContent=m.migratedEntriesBn||toBn(state.voters.filter(v=>v.status==='migrated').length);
+  document.title=`${m.title||'ভোটার তালিকা'} | ${m.voterAreaName||''}`;
+}
+
+/* ============ FILTERS ============ */
+function initFilters(){
+  const occ=[...new Set(state.voters.map(v=>v.occupation).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'bn'));
+  occ.forEach(o=>{const op=document.createElement('option');op.value=o;op.textContent=o;els.fOccupation.appendChild(op);});
+  const pages=[...new Set(state.voters.map(v=>v.formPage).filter(Boolean))].sort((a,b)=>a-b);
+  pages.forEach(p=>{const op=document.createElement('option');op.value=p;op.textContent='পৃষ্ঠা '+toBn(p);els.fPage.appendChild(op);});
+  const total=state.voters.length;
+  const active=state.voters.filter(v=>v.status!=='migrated').length;
+  const mig=state.voters.filter(v=>v.status==='migrated').length;
+  els.countAll.textContent=toBn(total);els.countActive.textContent=toBn(active);els.countMigrated.textContent=toBn(mig);
+  els.statActive.textContent=toBn(active);
+}
+
+function applyFilters(){
+  const q=norm(state.q), qEn=norm(toEn(state.q));
+  state.filtered=state.voters.filter(v=>{
+    if(state.status&&v.status!==state.status) return false;
+    if(state.occupation&&v.occupation!==state.occupation) return false;
+    if(state.formPage&&String(v.formPage)!==String(state.formPage)) return false;
+    if(q){
+      const h=norm([v.name,v.voterNo,v.voterNoEn,v.father,v.mother,v.address,v.occupation,v.dob,v.serialBn,v.serial].join(' '));
+      if(!h.includes(q)&&!h.includes(qEn)) return false;
+    }
+    return true;
+  });
+  const [k,d]=state.sort.split('-'),m=d==='asc'?1:-1;
+  state.filtered.sort((a,b)=>{
+    if(k==='name') return m*(a.name||'').localeCompare(b.name||'','bn');
+    if(k==='dob') return m*((a.dobIso||'')<(b.dobIso||'')?-1:(a.dobIso||'')>(b.dobIso||'')?1:0);
+    return m*((a.serial||0)-(b.serial||0));
+  });
+  state.page=1; render(); updateToolbar();
+}
+
+function updateToolbar(){
+  const t=state.filtered.length, all=state.voters.length;
+  els.statShown.textContent=toBn(t);
+  if(state.loading){els.toolbarInfo.textContent='লোড হচ্ছে...';return;}
+  if(t===0){els.toolbarInfo.innerHTML=`${I.info2} কোনো ফলাফল নেই`;return;}
+  const st=(state.page-1)*state.pageSize+1, en=Math.min(state.page*state.pageSize,t);
+  els.toolbarInfo.innerHTML=`${I.ok} <strong>${toBn(t)}</strong> জনের মধ্যে <strong>${toBn(st)}–${toBn(en)}</strong> (মোট ${toBn(all)})`;
+}
+
+/* ============ RENDER ============ */
+function render(){
+  if(state.loading){renderSkeleton();return;}
+  const total=state.filtered.length, totalPages=Math.max(1,Math.ceil(total/state.pageSize));
+  if(state.page>totalPages) state.page=totalPages;
+  const start=(state.page-1)*state.pageSize, items=state.filtered.slice(start,start+state.pageSize);
+  if(total===0){
+    els.list.innerHTML=`<div class="empty-state"><div class="empty-icon"><svg class="icon icon-xl" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><h3>কোনো ভোটার পাওয়া যায়নি</h3><p>সার্চ বা ফিল্টার পরিবর্তন করুন।</p></div>`;
+    els.pagination.classList.add('hidden');return;
+  }
+  const frag=document.createDocumentFragment();
+  items.forEach((v,i)=>{
+    const c=document.createElement('article');
+    c.className='voter-card'+(v.status==='migrated'?' migrated':'');
+    c.style.animationDelay=Math.min(i*15,300)+'ms';
+    c.dataset.serial=v.serial;
+    c.innerHTML=renderCard(v);
+    frag.appendChild(c);
+  });
+  els.list.innerHTML=''; els.list.appendChild(frag);
+  renderPagination(totalPages); updateToolbar();
+}
+
+function renderCard(v){
+  const mig=v.status==='migrated';
+  return `<div class="card-head">
+    <div class="head-left">
+      <span class="serial-badge">${esc(v.serialBn||toBn(v.serial))}</span>
+      <span class="status-badge ${mig?'status-migrated':'status-active'}"><span class="dot"></span>${mig?'স্থানান্তরিত':'সক্রিয়'}</span>
+    </div>
+    <div class="head-right">
+      <button class="icon-btn" data-action="view" data-serial="${v.serial}" title="বিস্তারিত">${I.eye}</button>
+      <button class="icon-btn" data-action="copy-all" data-serial="${v.serial}" title="সব কপি">${I.copy}</button>
+      <button class="icon-btn" data-action="print-one" data-serial="${v.serial}" title="প্রিন্ট">${I.print}</button>
+      <button class="icon-btn" data-action="download-one" data-serial="${v.serial}" title="ডাউনলোড">${I.dl}</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="field full"><span class="field-label">${I.user} নাম</span><span class="field-value name-value">${esc(v.name)}</span><button class="field-copy" data-copy="${esc(v.name)}" data-copy-label="নাম কপি" title="কপি">${I.copy}</button></div>
+    <div class="field"><span class="field-label">${I.hash} ভোটার নং</span><span class="field-value voter-no" data-copy="${esc(v.voterNo)}" data-copy-label="ভোটার নং কপি">${esc(v.voterNo)}</span></div>
+    <div class="field"><span class="field-label">${I.cal} জন্ম তারিখ</span><span class="field-value">${esc(v.dob)}</span><button class="field-copy" data-copy="${esc(v.dob)}" data-copy-label="জন্ম তারিখ কপি" title="কপি">${I.copy}</button></div>
+    <div class="field"><span class="field-label">${I.bag} পেশা</span><span class="field-value">${esc(v.occupation)}</span><button class="field-copy" data-copy="${esc(v.occupation)}" data-copy-label="পেশা কপি" title="কপি">${I.copy}</button></div>
+    <div class="field"><span class="field-label">${I.users} পিতা</span><span class="field-value">${esc(v.father)}</span><button class="field-copy" data-copy="${esc(v.father)}" data-copy-label="পিতা কপি" title="কপি">${I.copy}</button></div>
+    <div class="field"><span class="field-label">${I.users} মাতা</span><span class="field-value">${esc(v.mother)}</span><button class="field-copy" data-copy="${esc(v.mother)}" data-copy-label="মাতা কপি" title="কপি">${I.copy}</button></div>
+    <div class="field full"><span class="field-label">${I.pin} ঠিকানা</span><span class="field-value">${esc(v.address)}</span><button class="field-copy" data-copy="${esc(v.address)}" data-copy-label="ঠিকানা কপি" title="কপি">${I.copy}</button></div>
+  </div>
+  <div class="card-foot">
+    <div class="foot-meta"><span>${I.file} ফর্ম পৃষ্ঠা: ${esc(toBn(v.formPage))}</span><span>${I.file} PDF পৃষ্ঠা: ${esc(toBn(v.pdfPage))}</span></div>
+    <span>সিরিয়াল ${esc(v.serialBn||toBn(v.serial))}</span>
+  </div>`;
+}
+
+function renderSkeleton(){
+  let h='';for(let i=0;i<5;i++)h+=`<div class="skeleton-card"><div class="skeleton-line w40"></div><div class="skeleton-line w80"></div><div class="skeleton-line w60"></div><div class="skeleton-line w100"></div></div>`;
+  els.list.innerHTML=h; els.pagination.classList.add('hidden');
+}
+
+function renderPagination(totalPages){
+  if(totalPages<=1){els.pagination.classList.add('hidden');return;}
+  els.pagination.classList.remove('hidden');
+  const p=state.page, pages=[]; const add=n=>{if(!pages.includes(n)&&n>=1&&n<=totalPages)pages.push(n);};
+  add(1);add(2);for(let i=p-1;i<=p+1;i++)add(i);add(totalPages-1);add(totalPages);
+  pages.sort((a,b)=>a-b);
+  let parts=[],prev=0;
+  pages.forEach(n=>{if(prev&&n-prev>1)parts.push('<span class="page-ellipsis">…</span>');parts.push(`<button class="page-btn${n===p?' active':''}" data-page="${n}">${toBn(n)}</button>`);prev=n;});
+  els.pagination.innerHTML=`<button class="page-btn" data-page="${p-1}" ${p===1?'disabled':''}>‹</button>${parts.join('')}<button class="page-btn" data-page="${p+1}" ${p===totalPages?'disabled':''}>›</button><div class="page-jump">যান <input type="number" min="1" max="${totalPages}" id="pageJump" placeholder="${p}"> / ${toBn(totalPages)}</div>`;
+  const j=$('#pageJump');
+  if(j)j.addEventListener('keydown',e=>{if(e.key==='Enter'){const n=parseInt(j.value,10);if(n>=1&&n<=totalPages){state.page=n;render();window.scrollTo({top:0,behavior:'smooth'});}}});
+}
+
+/* ============ MODAL ============ */
+function openModal(v){
+  if(!v)return;
+  const mig=v.status==='migrated';
+  const rows=[['নাম',v.name,'user'],['ভোটার নং',v.voterNo,'hash'],['ইংরেজি ভোটার নং',v.voterNoEn,'hash'],['পিতা',v.father,'users'],['মাতা',v.mother,'users'],['পেশা',v.occupation,'bag'],['জন্ম তারিখ',v.dob,'cal'],['ঠিকানা',v.address,'pin'],['সিরিয়াল',v.serialBn||toBn(v.serial),'file'],['ফর্ম পৃষ্ঠা',toBn(v.formPage),'file'],['PDF পৃষ্ঠা',toBn(v.pdfPage),'file'],['স্ট্যাটাস',mig?'স্থানান্তরিত':'সক্রিয়','info']];
+  const rowsHtml=rows.map(([k,val,ic])=>`<div class="detail-row"><span class="k">${I[ic]||''} ${esc(k)}</span><div class="v"><span class="text">${esc(val||'—')}</span><button class="detail-copy" data-copy="${esc(val||'')}" data-copy-label="${esc(k)} কপি">${I.copy}</button></div></div>`).join('');
+  const wrap=document.createElement('div');wrap.className='modal-overlay';
+  wrap.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="modal-header"><h2>${I.user} ভোটার বিস্তারিত</h2><button class="modal-close">${I.x}</button></div><div class="modal-body"><div class="detail-grid">${rowsHtml}</div><div class="modal-actions"><button class="btn btn-primary" data-ma="copy-all">${I.copy} সব কপি</button><button class="btn btn-outline" data-ma="print">${I.print} প্রিন্ট</button><button class="btn btn-outline" data-ma="download">${I.dl} ডাউনলোড</button></div></div></div>`;
+  els.modalRoot.appendChild(wrap);document.body.classList.add('modal-open');
+  const close=()=>{wrap.remove();document.body.classList.remove('modal-open');};
+  wrap.addEventListener('click',e=>{if(e.target===wrap)close();});
+  wrap.querySelector('.modal-close').addEventListener('click',close);
+  wrap.querySelectorAll('.detail-copy').forEach(b=>b.addEventListener('click',()=>{copyText(b.dataset.copy,b.dataset.copyLabel).then(ok=>{if(ok){b.classList.add('copied');b.innerHTML=I.check;setTimeout(()=>{b.classList.remove('copied');b.innerHTML=I.copy;},1400);}});}));
+  wrap.querySelector('[data-ma="copy-all"]').addEventListener('click',()=>copyAll(v));
+  wrap.querySelector('[data-ma="print"]').addEventListener('click',()=>printOne(v));
+  wrap.querySelector('[data-ma="download"]').addEventListener('click',()=>downloadOne(v));
+  const esc=function(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',esc);}};
+  document.addEventListener('keydown',esc);
+}
+
+/* ============ ACTIONS ============ */
+const getVoter=s=>state.voters.find(v=>String(v.serial)===String(s));
+function voterToText(v){return [`সিরিয়াল: ${v.serialBn||v.serial}`,`নাম: ${v.name}`,`ভোটার নং: ${v.voterNo}`,`পিতা: ${v.father}`,`মাতা: ${v.mother}`,`পেশা: ${v.occupation}`,`জন্ম তারিখ: ${v.dob}`,`ঠিকানা: ${v.address}`,`ফর্ম পৃষ্ঠা: ${v.formPage} | PDF: ${v.pdfPage}`,`স্ট্যাটাস: ${v.status==='migrated'?'স্থানান্তরিত':'সক্রিয়'}`].join('\n');}
+function copyAll(v){copyText(voterToText(v),'সম্পূর্ণ তথ্য কপি');}
+
+function printOne(v){
+  const win=window.open('','_blank','width=800,height=900');
+  if(!win){toast('পপ-আপ ব্লকড','warning');return;}
+  const m=state.meta||{};
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>ভোটার - ${esc(v.name)}</title><style>body{font-family:'Noto Sans Bengali',sans-serif;padding:30px;color:#111}.card{border:2px solid #0b5c3e;border-radius:14px;padding:24px;max-width:600px;margin:auto}h2{color:#0b5c3e;margin:0 0 4px;font-size:18px}.sub{color:#666;font-size:12px;margin-bottom:16px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #ccc;font-size:14px}.row:last-child{border:none}.k{color:#555;font-weight:600}.v{font-weight:700;text-align:right}.badge{display:inline-block;padding:3px 12px;border-radius:20px;background:${v.status==='migrated'?'#fdecea;color:#c0392b':'#dcfce7;color:#15803d'};font-size:12px;font-weight:700}.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}@media print{body{padding:0}}</style></head><body><div class="card"><div class="head"><div><h2>বাংলাদেশ নির্বাচন কমিশন</h2><div class="sub">${esc(m.title||'ভোটার তালিকা')} — ${esc(m.voterAreaName||'')}</div></div><span class="badge">${v.status==='migrated'?'স্থানান্তরিত':'সক্রিয়'}</span></div>${[['সিরিয়াল',v.serialBn||v.serial],['নাম',v.name],['ভোটার নং',v.voterNo],['পিতা',v.father],['মাতা',v.mother],['পেশা',v.occupation],['জন্ম তারিখ',v.dob],['ঠিকানা',v.address],['ফর্ম পৃষ্ঠা',v.formPage],['PDF পৃষ্ঠা',v.pdfPage]].map(([k,val])=>`<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(val)}</span></div>`).join('')}</div><script>window.onload=()=>{setTimeout(()=>window.print(),250)};<\/script></body></html>`);
+  win.document.close();
+}
+
+function downloadOne(v){
+  const txt=voterToText(v);
+  const blob=new Blob(['\uFEFF'+txt],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`voter-${v.voterNoEn||v.serial}.txt`;a.click();URL.revokeObjectURL(a.href);
+  toast('ডাউনলোড হয়েছে','success');
+}
+
+/* bulk */
+const csvEsc=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+function exportCSV(){
+  if(!state.filtered.length){toast('ডেটা নেই','warning');return;}
+  const H=['সিরিয়াল','নাম','ভোটার নং','পিতা','মাতা','পেশা','জন্ম তারিখ','ঠিকানা','ফর্ম পৃষ্ঠা','PDF পৃষ্ঠা','স্ট্যাটাস'];
+  const R=state.filtered.map(v=>[v.serialBn||v.serial,v.name,v.voterNo,v.father,v.mother,v.occupation,v.dob,v.address,v.formPage,v.pdfPage,v.status==='migrated'?'স্থানান্তরিত':'সক্রিয়']);
+  const csv=[H,...R].map(r=>r.map(csvEsc).join(',')).join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`voter-list-${state.meta.voterAreaCodeEn||'0389'}-${state.filtered.length}.csv`;a.click();URL.revokeObjectURL(a.href);
+  toast(`${toBn(state.filtered.length)} জনের CSV ডাউনলোড`,'success');
+}
+
+function printList(){
+  if(!state.filtered.length){toast('ডেটা নেই','warning');return;}
+  const win=window.open('','_blank');
+  if(!win){toast('পপ-আপ ব্লকড','warning');return;}
+  const m=state.meta||{};
+  const rows=state.filtered.map(v=>`<tr><td>${esc(v.serialBn||v.serial)}</td><td>${esc(v.name)}</td><td class="mono">${esc(v.voterNo)}</td><td>${esc(v.father)}</td><td>${esc(v.mother)}</td><td>${esc(v.occupation)}</td><td>${esc(v.dob)}</td><td>${esc(v.address)}</td><td>${v.status==='migrated'?'স্থানান্তরিত':'সক্রিয়'}</td></tr>`).join('');
+  win.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>ভোটার তালিকা</title><style>@page{margin:10mm;size:A4 landscape}body{font-family:'Noto Sans Bengali',sans-serif;color:#111;padding:10px}h1{font-size:16px;margin:0;color:#0b5c3e}.meta{font-size:10px;color:#555;margin:4px 0 12px}table{width:100%;border-collapse:collapse;font-size:10px}th{background:#0b5c3e;color:#fff;padding:6px 4px;text-align:left;font-size:10px}td{padding:5px 4px;border-bottom:1px solid #ddd;vertical-align:top}tr:nth-child(even) td{background:#f8fafc}.mono{font-family:monospace}.count{font-size:11px;margin-bottom:8px;font-weight:600}</style></head><body><h1>বাংলাদেশ নির্বাচন কমিশন — ${esc(m.title||'ভোটার তালিকা')}</h1><div class="meta">${esc(m.voterAreaName||'')}, ${esc(m.upazila||'')}, ${esc(m.district||'')} | প্রকাশ: ${esc(m.publishedDate||'')}</div><div class="count">মোট: ${toBn(state.filtered.length)} জন</div><table><thead><tr><th>সিরিয়াল</th><th>নাম</th><th>ভোটার নং</th><th>পিতা</th><th>মাতা</th><th>পেশা</th><th>জন্ম</th><th>ঠিকানা</th><th>স্ট্যাটাস</th></tr></thead><tbody>${rows}</tbody></table><script>window.onload=()=>{setTimeout(()=>window.print(),300)};<\/script></body></html>`);
+  win.document.close();
+}
+
+function exportPDF(){toast('প্রিন্ট ডায়ালগ থেকে "Save as PDF"','info',3500);setTimeout(printList,600);}
+
+/* backup/restore */
+function backup(){
+  const data={meta:state.meta,voters:state.voters,exported:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`voter-backup-${Date.now()}.json`;a.click();URL.revokeObjectURL(a.href);
+  toast('ব্যাকআপ ডাউনলোড','success');
+}
+function restore(file){
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(!d.voters||!Array.isArray(d.voters)) throw new Error('Invalid backup');
+      state.voters=d.voters;state.meta=d.meta||{};
+      try{localStorage.setItem('voters_cache',JSON.stringify(d.voters));localStorage.setItem('meta_cache',JSON.stringify(d.meta));}catch(_){}
+      initMeta();initFilters();applyFilters();
+      toast(`${toBn(d.voters.length)} জন রিস্টোর হয়েছে`,'success');
+    }catch(err){toast('রিস্টোর ব্যর্থ: '+err.message,'error');}
+  };
+  r.readAsText(file);
+}
+
+/* ============ EVENTS ============ */
+function bind(){
+  els.search.addEventListener('input',debounce(()=>{state.q=els.search.value;els.clear.classList.toggle('hidden',!state.q);applyFilters();},140));
+  els.clear.addEventListener('click',()=>{els.search.value='';state.q='';els.clear.classList.add('hidden');els.search.focus();applyFilters();});
+  els.filterToggle.addEventListener('click',()=>{const o=els.advanced.classList.toggle('hidden');els.filterToggle.setAttribute('aria-expanded',String(!o));});
+  els.chips.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$$('.chip').forEach(x=>x.classList.remove('active'));c.classList.add('active');state.status=c.dataset.status;applyFilters();});
+  els.fOccupation.addEventListener('change',()=>{state.occupation=els.fOccupation.value;applyFilters();});
+  els.fPage.addEventListener('change',()=>{state.formPage=els.fPage.value;applyFilters();});
+  els.fSort.addEventListener('change',()=>{state.sort=els.fSort.value;applyFilters();});
+  els.reset.addEventListener('click',()=>{
+    state.q='';state.status='';state.occupation='';state.formPage='';state.sort='serial-asc';
+    els.search.value='';els.clear.classList.add('hidden');els.fOccupation.value='';els.fPage.value='';els.fSort.value='serial-asc';
+    $$('.chip').forEach(c=>c.classList.toggle('active',c.dataset.status===''));
+    applyFilters();toast('ফিল্টার রিসেট','info');
+  });
+  els.list.addEventListener('click',e=>{
+    const cb=e.target.closest('[data-copy]');
+    if(cb){e.preventDefault();copyText(cb.dataset.copy,cb.dataset.copyLabel||'কপি').then(ok=>{if(ok&&cb.classList.contains('field-copy')){cb.classList.add('copied');cb.innerHTML=I.check;setTimeout(()=>{cb.classList.remove('copied');cb.innerHTML=I.copy;},1400);}});return;}
+    const ab=e.target.closest('[data-action]');
+    if(ab){const v=getVoter(ab.dataset.serial);if(!v)return;const a=ab.dataset.action;if(a==='view')openModal(v);else if(a==='copy-all')copyAll(v);else if(a==='print-one')printOne(v);else if(a==='download-one')downloadOne(v);}
+  });
+  els.pagination.addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const n=parseInt(b.dataset.page,10);if(isNaN(n)||n<1)return;state.page=n;render();window.scrollTo({top:0,behavior:'smooth'});});
+  els.exportCsv.addEventListener('click',exportCSV);
+  els.printList.addEventListener('click',printList);
+  els.exportPdf.addEventListener('click',exportPDF);
+  els.backupBtn.addEventListener('click',backup);
+  els.restoreBtn.addEventListener('click',()=>els.restoreInput.click());
+  els.restoreInput.addEventListener('change',e=>{restore(e.target.files[0]);e.target.value='';});
+  els.menuToggle.addEventListener('click',()=>{const o=els.headerMeta.classList.toggle('open');els.menuToggle.classList.toggle('active',o);els.menuToggle.setAttribute('aria-expanded',String(o));});
+  window.addEventListener('scroll',()=>els.backToTop.classList.toggle('show',window.scrollY>400),{passive:true});
+  els.backToTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='/'&&document.activeElement!==els.search&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();els.search.focus();}
+    if(e.key==='Escape'&&document.activeElement===els.search){els.search.value='';state.q='';els.clear.classList.add('hidden');applyFilters();}
+  });
+  // online/offline
+  window.addEventListener('online',()=>{state.offline=false;els.offlineBanner.classList.remove('show');els.statusText.textContent='লাইভ';toast('অনলাইনে ফিরেছেন','success');});
+  window.addEventListener('offline',()=>{state.offline=true;els.offlineBanner.classList.add('show');els.statusText.textContent='অফলাইন';toast('অফলাইন মোড','warning');});
+  // install prompt
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;els.installBtn.classList.add('show');});
+  els.installBtn.addEventListener('click',async()=>{
+    if(!state.installPrompt){toast('ইনস্টল প্রম্পট নেই (ব্রাউজার সাপোর্ট করে না)','info');return;}
+    state.installPrompt.prompt();
+    const {outcome}=await state.installPrompt.userChoice;
+    if(outcome==='accepted')toast('অ্যাপ ইনস্টল হয়েছে','success');
+    state.installPrompt=null;els.installBtn.classList.remove('show');
+  });
+}
+
+/* ============ PWA ============ */
+function initPWA(){
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(reg=>{
+      console.log('SW registered',reg.scope);
+      reg.addEventListener('updatefound',()=>{
+        const nw=reg.installing;
+        nw.addEventListener('statechange',()=>{
+          if(nw.state==='installed'&&navigator.serviceWorker.controller){toast('নতুন আপডেট পাওয়া গেছে — রিফ্রেশ করুন','info',5000);}
+        });
+      });
+    }).catch(err=>console.warn('SW fail',err));
+  }
+}
+
+/* ============ BOOT ============ */
+document.addEventListener('DOMContentLoaded',()=>{
+  bind();renderSkeleton();loadData();initPWA();
+  if(!navigator.onLine){state.offline=true;els.offlineBanner.classList.add('show');els.statusText.textContent='অফলাইন';}
+});
+})();
+</script>
+</body>
+</html>
